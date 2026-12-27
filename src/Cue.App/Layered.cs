@@ -7,7 +7,7 @@ namespace Cue.App;
 
 static class Layered
 {
-    public static readonly Color Accent = Color.FromRgb(255, 190, 70);
+    public static readonly Color Accent = Color.FromRgb(220, 31, 58), OnAccent = Color.FromRgb(255, 243, 236);
     public static bool Moves => SystemParameters.ClientAreaAnimation;
 
     public static void Setup(Window w)

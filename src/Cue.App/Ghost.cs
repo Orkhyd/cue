@@ -101,7 +101,7 @@ sealed class Ghost : Window
 
     Border Cap(double left) => new()
     {
-        CornerRadius = new(4),
+        CornerRadius = new(2),
         Padding = new(5, 0, 5, 1),
         Margin = new(left, 0, 0, 0),
         Background = new SolidColorBrush(cap),
@@ -111,7 +111,7 @@ sealed class Ghost : Window
     };
     static void Light(Border c)
     {
-        ((TextBlock)c.Child).Foreground = new SolidColorBrush(Color.FromRgb(35, 25, 5));
+        ((TextBlock)c.Child).Foreground = new SolidColorBrush(Layered.OnAccent);
         ((SolidColorBrush)c.Background).BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(Layered.Accent, TimeSpan.FromMilliseconds(Layered.Moves ? 80 : 1)));
     }
 

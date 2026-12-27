@@ -144,10 +144,14 @@ public class RuleTests
         using var icon = new System.Drawing.Icon(file, size, size);
         using var picture = icon.ToBitmap();
         Assert.Equal(size, picture.Width);
-        Assert.True(picture.GetPixel(0, 0).A < 30);
+        Assert.True(picture.GetPixel(0, 0).A < 200);
+        var tile = picture.GetPixel(size * 222 / 512, size / 2);
+        Assert.True(tile.A == 255 && Math.Max(tile.R, Math.Max(tile.G, tile.B)) < 60);
         var lamp = picture.GetPixel(size * 366 / 512, size / 2);
-        Assert.Equal(lit, lamp.R - lamp.B > 90);
-        Assert.InRange(Math.Abs(lamp.R - lamp.B), lit ? 90 : 0, lit ? 255 : 40);
+        Assert.Equal(lit, lamp.R > 200);
+        Assert.InRange(lamp.R, lit ? 200 : 90, lit ? 255 : 170);
+        var letter = picture.GetPixel(size * 86 / 512, size / 2);
+        Assert.InRange(letter.R - letter.B, lit ? 90 : 0, lit ? 255 : 10);
     }
 
     [Fact]

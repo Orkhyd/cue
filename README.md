@@ -1,5 +1,4 @@
-<p align="center"><img src="src/Cue.App/icons/cue.svg" width="112" alt="Cue logo"></p>
-<h1 align="center">Cue</h1>
+<h1 align="center"><img src="docs/logo.webp" width="560" alt="Cue"></h1>
 <p align="center">Your next line, when you need it. For any prompt or message on Windows.</p>
 <p align="center"><a href="https://github.com/Orkhyd/cue/actions/workflows/verify.yml"><img src="https://github.com/Orkhyd/cue/actions/workflows/verify.yml/badge.svg" alt="verify"></a> · <a href="https://orkhyd.github.io/cue/">See it move</a></p>
 
@@ -58,3 +57,5 @@ Command line: `cue import | search <words> | offer <prompt> | stats | clear --ye
 ## Credits
 
 After [Athren Recall](https://github.com/LucasDuys/athren-recall) for macOS. Cue is written new in C#; the ideas and part of the privacy patterns come from there, under the MIT licence in `LICENSE.athren-recall`. Cue ships the Inter font (`src/Cue.App/fonts/OFL.txt`).
+
+The wet red look is borrowed from [Blood](https://blood-lang.org) and [Bloodshot](https://github.com/anomalyco/bloodshot); Cue is not affiliated with them. Licences: [docs/licences.txt](docs/licences.txt).

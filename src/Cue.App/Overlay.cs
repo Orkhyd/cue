@@ -4,7 +4,6 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
-using Microsoft.Win32;
 
 namespace Cue.App;
 
@@ -13,7 +12,7 @@ sealed class Overlay : Window
     const double Room = 24, Gap = 8, Wide = 860;
     public const double High = 210;
 
-    readonly Border pill = new() { CornerRadius = new(12), Padding = new(10, 7, 14, 7), BorderThickness = new(1), HorizontalAlignment = HorizontalAlignment.Left, Margin = new(Room), MaxWidth = Wide - 2 * Room };
+    readonly Border pill = new() { CornerRadius = new(4), Padding = new(10, 7, 14, 7), BorderThickness = new(1), HorizontalAlignment = HorizontalAlignment.Left, Margin = new(Room), MaxWidth = Wide - 2 * Room };
     readonly TranslateTransform slide = new(), contentSlide = new();
     readonly ScaleTransform zoom = new(1, 1);
     readonly StackPanel row = new() { Orientation = Orientation.Horizontal }, content = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -38,10 +37,10 @@ sealed class Overlay : Window
     {
         ghost = new() { Zoom = double.IsFinite(size) ? Math.Clamp(size, 0.7, 2) : 1 };
         Layered.Setup(this);
-        Width = Wide; Height = High; FontFamily = new("Segoe UI Variable Text, Segoe UI"); FontSize = 16;
+        Width = Wide; Height = High; FontFamily = new("Cascadia Mono, Consolas"); FontSize = 15;
         foreach (var cap in caps)
         {
-            cap.CornerRadius = new(5); cap.Padding = new(7, 2, 7, 3); cap.Margin = new(0, 0, 4, 0); cap.VerticalAlignment = VerticalAlignment.Center; cap.BorderThickness = new(1, 1, 1, 2);
+            cap.CornerRadius = new(2); cap.Padding = new(7, 2, 7, 3); cap.Margin = new(0, 0, 4, 0); cap.VerticalAlignment = VerticalAlignment.Center; cap.BorderThickness = new(1, 1, 1, 2);
             cap.RenderTransformOrigin = new(0.5, 0.5); cap.RenderTransform = new ScaleTransform(1, 1);
             cap.Child = new TextBlock { Text = "Tab", FontSize = 12.5, FontWeight = FontWeights.SemiBold };
             keys.Children.Add(cap);
@@ -135,11 +134,10 @@ sealed class Overlay : Window
         timer.Stop();
         title.FontWeight = FontWeights.SemiBold; title.TextWrapping = TextWrapping.NoWrap; title.MaxWidth = 460; title.MaxHeight = double.PositiveInfinity;
         content.BeginAnimation(OpacityProperty, null); contentSlide.BeginAnimation(TranslateTransform.YProperty, null);
-        bool light = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0) is 1;
-        ink = light ? Color.FromRgb(28, 28, 32) : Color.FromRgb(244, 244, 247);
-        capColor = light ? Color.FromRgb(238, 238, 242) : Color.FromRgb(58, 58, 66);
-        pill.Background = new SolidColorBrush(light ? Color.FromArgb(250, 255, 255, 255) : Color.FromArgb(248, 30, 30, 35));
-        pill.BorderBrush = new SolidColorBrush(light ? Color.FromArgb(28, 0, 0, 0) : Color.FromArgb(38, 255, 255, 255));
+        ink = Color.FromRgb(242, 242, 242);
+        capColor = Color.FromRgb(38, 38, 38);
+        pill.Background = new SolidColorBrush(Color.FromArgb(250, 10, 10, 10));
+        pill.BorderBrush = new SolidColorBrush(Accent);
         title.Foreground = new SolidColorBrush(ink);
         detail.Foreground = count.Foreground = new SolidColorBrush(Color.FromArgb(150, ink.R, ink.G, ink.B));
         (title.Text, detail.Text, count.Text) = (name, from, number);
@@ -156,7 +154,7 @@ sealed class Overlay : Window
         var fill = new SolidColorBrush(cap.Background is SolidColorBrush b ? b.Color : capColor);
         cap.Background = fill;
         cap.BorderBrush = new SolidColorBrush(Color.FromArgb(40, ink.R, ink.G, ink.B));
-        ((TextBlock)cap.Child).Foreground = new SolidColorBrush(on ? Color.FromRgb(35, 25, 5) : ink);
+        ((TextBlock)cap.Child).Foreground = new SolidColorBrush(on ? Layered.OnAccent : ink);
         var target = on ? Accent : capColor;
         if (Moves) fill.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(target, TimeSpan.FromMilliseconds(90))); else fill.Color = target;
         foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) Run((ScaleTransform)cap.RenderTransform, p, on ? 1 : 0.94, on ? 0.94 : 1, 110);
