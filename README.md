@@ -59,3 +59,7 @@ Command line: `cue import | search <words> | offer <prompt> | stats | clear --ye
 After [Athren Recall](https://github.com/LucasDuys/athren-recall) for macOS. Cue is written new in C#; the ideas and part of the privacy patterns come from there, under the MIT licence in `LICENSE.athren-recall`. Cue ships the Inter font (`src/Cue.App/fonts/OFL.txt`).
 
 The wet red look is borrowed from [Blood](https://blood-lang.org) and [Bloodshot](https://github.com/anomalyco/bloodshot); Cue is not affiliated with them. Licences: [docs/licences.txt](docs/licences.txt).
+
+## Licence
+
+[MIT](LICENSE), except the fonts and the work named above, which keep their own licences.
