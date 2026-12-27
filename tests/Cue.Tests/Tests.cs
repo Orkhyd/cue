@@ -344,6 +344,19 @@ public class KeyTests
         Assert.Equal(KeyAction.Pass, g.Key(KeyGate.Tab, true, false, 0)); Assert.Equal(KeyAction.Pass, g.Key(KeyGate.Tab, false, false, 10));
         g = Live(); Assert.Equal(KeyAction.Pass, g.Key(KeyGate.Tab, true, true, 0));
     }
+    [Theory]
+    [InlineData(KeyGate.Tab)]
+    [InlineData(KeyGate.Esc)]
+    [InlineData(KeyGate.Enter)]
+    public void AKeyTheAppSawGoDownAlsoComesUpThere(int key)
+    {
+        var g = new KeyGate();
+        Assert.Equal(KeyAction.Pass, g.Key(key, true, false, 0));
+        g.Completion = true; g.Offer = true;
+        Assert.Equal(KeyAction.Pass, g.Key(key, true, false, 500));
+        Assert.True(g.Offer);
+        Assert.Equal(KeyAction.Pass, g.Key(key, false, false, 530));
+    }
     [Fact]
     public void ArrowsChooseOnlyBetweenSeveral()
     {
@@ -380,7 +393,7 @@ public class KeyTests
         var g = Live();
         Assert.Equal(KeyAction.Pass, g.Key(KeyGate.Enter, true, false, 0));
         g = Live(); g.Completion = true;
-        Assert.Equal(KeyAction.Pass, g.Key(KeyGate.Enter, true, true, 0));
+        Assert.Equal(KeyAction.Pass, g.Key(KeyGate.Enter, true, true, 0)); g.Key(KeyGate.Enter, false, true, 5);
         Assert.Equal(KeyAction.AcceptAndSend, g.Key(KeyGate.Enter, true, false, 10));
         Assert.Equal(KeyAction.Swallow, g.Key(KeyGate.Enter, true, false, 40));
         Assert.Equal(KeyAction.Swallow, g.Key(KeyGate.Enter, false, false, 60));

@@ -8,7 +8,8 @@ public sealed class KeyGate
     public const long DoubleMs = 400, TapMs = 350;
     readonly Lock gate = new();
     int choices;
-    bool offer, busy, tabDown, swallowUp, swallowEsc, swallowEnter, completion;
+    bool offer, busy, swallowUp, swallowEsc, swallowEnter, completion;
+    readonly HashSet<int> withApp = [];
     long heldAt = -1, ctrlAt = -1;
 
     public bool Offer { get { lock (gate) return offer; } set { lock (gate) offer = value; } }
@@ -29,26 +30,33 @@ public sealed class KeyGate
                 return tap ? KeyAction.Reply : KeyAction.Pass;
             }
             if (down && ctrlAt >= 0) ctrlAt = long.MinValue / 2;
-            if (vk == Tab)
-            {
-                if (!down) { tabDown = false; if (swallowUp) { swallowUp = false; return KeyAction.Swallow; } return KeyAction.Pass; }
-                if (tabDown && swallowUp) return KeyAction.Swallow;
-                tabDown = true;
-                if (!offer || modifiers) return KeyAction.Pass;
-                swallowUp = true;
-                if (heldAt >= 0 && now - heldAt <= DoubleMs) { heldAt = -1; offer = false; return KeyAction.Accept; }
-                heldAt = now;
-                return KeyAction.Swallow;
-            }
-            if (vk == Esc && swallowEsc) { if (!down) swallowEsc = false; return KeyAction.Swallow; }
-            if (vk == Enter && swallowEnter) { if (!down) swallowEnter = false; return KeyAction.Swallow; }
-            if (!down) return KeyAction.Pass;
-            if (heldAt >= 0) { heldAt = -1; offer = false; return KeyAction.ReplayTabThenKey; }
-            if (vk == Enter && offer && completion && !modifiers) { offer = false; swallowEnter = true; return KeyAction.AcceptAndSend; }
-            if (vk == Esc && (offer || busy)) { offer = busy = false; swallowEsc = true; return KeyAction.Dismiss; }
-            if (offer && choices > 1 && !modifiers && vk is (Up or Down)) return vk == Down ? KeyAction.Next : KeyAction.Previous;
-            return KeyAction.Pass;
+            if (withApp.Contains(vk)) { if (!down) withApp.Remove(vk); return KeyAction.Pass; }
+            var action = Decide(vk, down, modifiers, now);
+            if (down && vk is (Tab or Esc or Enter) && action is (KeyAction.Pass or KeyAction.ReplayTabThenKey)) withApp.Add(vk);
+            return action;
         }
+    }
+
+    KeyAction Decide(int vk, bool down, bool modifiers, long now)
+    {
+        if (vk == Tab)
+        {
+            if (!down) { if (!swallowUp) return KeyAction.Pass; swallowUp = false; return KeyAction.Swallow; }
+            if (swallowUp) return KeyAction.Swallow;
+            if (!offer || modifiers) return KeyAction.Pass;
+            swallowUp = true;
+            if (heldAt >= 0 && now - heldAt <= DoubleMs) { heldAt = -1; offer = false; return KeyAction.Accept; }
+            heldAt = now;
+            return KeyAction.Swallow;
+        }
+        if (vk == Esc && swallowEsc) { if (!down) swallowEsc = false; return KeyAction.Swallow; }
+        if (vk == Enter && swallowEnter) { if (!down) swallowEnter = false; return KeyAction.Swallow; }
+        if (!down) return KeyAction.Pass;
+        if (heldAt >= 0) { heldAt = -1; offer = false; return KeyAction.ReplayTabThenKey; }
+        if (vk == Enter && offer && completion && !modifiers) { offer = false; swallowEnter = true; return KeyAction.AcceptAndSend; }
+        if (vk == Esc && (offer || busy)) { offer = busy = false; swallowEsc = true; return KeyAction.Dismiss; }
+        if (offer && choices > 1 && !modifiers && vk is (Up or Down)) return vk == Down ? KeyAction.Next : KeyAction.Previous;
+        return KeyAction.Pass;
     }
 
     public bool Expired(long now)
